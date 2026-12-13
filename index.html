@@ -302,7 +302,7 @@ function aboutPage(){
     <dt>P(causal)</dt><dd>The chance the gene is the one acting at its locus, shared among nearby protein-coding genes, from distance, enhancer–gene links, credible-set position and gene annotations, learned at loci where a coding variant names the gene.</dd>
     <dt>Other traits</dt><dd>When a gene's direction is known for one trait, from a gene-burden test or a fine-mapped coding variant, a fine-mapped variant shared with a genetically correlated trait carries that direction over.</dd>
     <dt>Loci</dt><dd>Only credible sets whose lead variant has p &lt; 5×10⁻⁸ and minor allele frequency ≥ 1%. The accuracy and drug-target figures use common regulatory loci: those where the gene has no coding variant in a credible set at PIP ≥ 0.1.</dd>
-    <dt>Cohorts</dt><dd>${(n=>`Pan-UKB (${n("Pan-UKB")} traits), FinnGen R12 (${n("FinnGen")} endpoints) and a batch of ${n("Open Targets")} Open Targets studies`)(c=>D.traits.filter(T=>T.cohort===c).length)}, each with at least one call at 30% chance wrong or better. All of Us is used only to check accuracy.</dd>
+    <dt>Cohorts</dt><dd>${(n=>`Pan-UKB (${n("Pan-UKB")} traits), FinnGen R12 (${n("FinnGen")} endpoints), ${n("Open Targets")} GWAS studies through Open Targets and ${n("UKB-PPP")} UKB-PPP plasma proteins`)(c=>D.traits.filter(T=>T.cohort===c).length)}, each with at least one call at 30% chance wrong or better. All of Us is used only to check accuracy.</dd>
   </dl></section>
   <section class="sec row full"><h2>Accuracy for gene-trait sign prediction across three cohorts</h2>
     <div class="fig"><div class="aucg" id="aucg"></div><div class="legend"><span><svg width="12" height="12" style="vertical-align:middle;margin-right:6px"><circle cx="6" cy="6" r="5" style="fill:var(--c-min)"/></svg>P(wrong) model, 95% bootstrap interval</span><span><svg width="12" height="12" style="vertical-align:middle;margin-right:6px"><path d="M2 2L10 10M10 2L2 10" style="stroke:var(--muted);stroke-width:1.6"/></svg>Raw strength of the source</span></div></div></section>
@@ -326,9 +326,9 @@ function aboutPage(){
   <section class="sec row"><div class="rt"><h2>Download</h2><p class="note">One row per gene and trait: direction of more gene, chance wrong, the source that made the call, P(causal), lead variant, each source's strength and chance wrong, the gene-burden test, and the direction carried over from other traits.</p></div>
     <dl style="grid-template-columns:max-content minmax(0,1fr)">
     <dt><a href="signpost_calls.csv" download>signpost_calls.csv</a></dt><dd>The ${D.pairs.length.toLocaleString()} calls on this site, at 30% chance wrong or better (CSV, 10 MB).</dd>
-    <dt><a href="signpost_all_pairs.csv.gz" download>signpost_all_pairs.csv.gz</a></dt><dd>Every scored gene–trait pair at qualifying loci, including calls close to a coin flip (gzipped CSV, 14 MB).</dd>
+    <dt><a href="signpost_all_pairs.csv.gz" download>signpost_all_pairs.csv.gz</a></dt><dd>Every scored gene–trait pair at qualifying loci, including calls close to a coin flip (gzipped CSV, 16 MB).</dd>
   </dl></section>
-  <section class="sec row"><div class="rt"><h2>Data</h2></div><p>GWAS summary statistics from Pan-UKB, FinnGen R12 and the GWAS Catalog through Open Targets; eQTL, pQTL and colocalisation resources as described in the methods; drug mechanisms and clinical stages from Open Targets (ChEMBL); protein function summaries from UniProt (CC BY 4.0). Prototype for research use only; not for clinical decisions.</p></section></div>`;
+  <section class="sec row"><div class="rt"><h2>Data</h2></div><p>GWAS summary statistics from Pan-UKB, FinnGen R12 and the GWAS Catalog through Open Targets, and plasma protein levels from UKB-PPP; eQTL, pQTL and colocalisation resources as described in the methods; drug mechanisms and clinical stages from Open Targets (ChEMBL); protein function summaries from UniProt (CC BY 4.0). Prototype for research use only; not for clinical decisions.</p></section></div>`;
   loadAbout().then(A=>{if(!A){app.insertAdjacentHTML("beforeend",`<p class="note">The figure data did not load.</p>`);return}
     // 1. AUC
     const coh=[...new Set(A.auc.map(r=>r.cohort))];
@@ -442,7 +442,7 @@ function home(){
   <h1>Signed gene effects across ${D.traits.length.toLocaleString()} human traits</h1>
   <p class="dek">For ${byG.size.toLocaleString()} genes at genome-wide significant loci, SIGNPOST predicts whether more of the gene raises or lowers each trait, how likely that call is wrong, and how likely the gene is the one acting at the locus.</p>
   <div class="sbox big" id="bigsearch" style="max-width:620px;margin-top:44px"><input id="q1" type="search" placeholder="Try ANGPTL3, LDL direct or asthma" autocomplete="off" aria-label="Search a gene or trait"></div>  <section class="sec"><h2>Browse traits</h2><p class="note">Number of genes with a call at 30% or better.</p>
-    <div class="tabs" id="ctabs"><button class="chip on" data-c="Pan-UKB">Pan-UKB</button><button class="chip" data-c="FinnGen">FinnGen</button><button class="chip" data-c="Open Targets">Open Targets</button></div>
+    <div class="tabs" id="ctabs"><button class="chip on" data-c="Pan-UKB">Pan-UKB</button><button class="chip" data-c="FinnGen">FinnGen</button><button class="chip" data-c="Open Targets">Open Targets</button><button class="chip" data-c="UKB-PPP">UKB-PPP</button></div>
     <div class="cols" id="catlist" style="margin-top:30px">${cohortList("Pan-UKB")}</div></section>`;
   wireSearch($("#bigsearch"));
   $("#ctabs").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; document.querySelectorAll("#ctabs .chip").forEach(x=>x.classList.toggle("on",x===b)); $("#catlist").innerHTML=cohortList(b.dataset.c)})}
@@ -497,7 +497,7 @@ function genePage(g){const G=D.genes[g]; let all=byG.get(g).map(P); let st={coh:
     ${d[2].map(([n,a,s,dr,id])=>`<div class="dr"><span>${id?`<a class="lk" style="font-size:13px;color:var(--ink)" href="https://platform.opentargets.org/drug/${esc(id)}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n)}</span><span>${esc(a)}</span><span class="num">${STAGE_L(s)}</span></div>`).join("")}${d[1]>d[2].length?`<div class="dr more"><span><a class="lk" href="https://platform.opentargets.org/target/${esc(G[0])}" target="_blank" rel="noopener">+${d[1]-d[2].length} more in Open Targets ↗</a></span></div>`:""}${drugSummary(g)}</div>`:"")(drugOf(g))}
   <section class="sec" style="margin-top:56px">
     <div class="filters">
-      <span><span class="lab">Cohort</span> <span class="tabs" id="fco"><button class="chip on" data-v="all">Both</button><button class="chip" data-v="Pan-UKB">Pan-UKB</button><button class="chip" data-v="FinnGen">FinnGen</button><button class="chip" data-v="Open Targets">Open Targets</button></span></span>    </div>
+      <span><span class="lab">Cohort</span> <span class="tabs" id="fco"><button class="chip on" data-v="all">All</button><button class="chip" data-v="Pan-UKB">Pan-UKB</button><button class="chip" data-v="FinnGen">FinnGen</button><button class="chip" data-v="Open Targets">Open Targets</button><button class="chip" data-v="UKB-PPP">UKB-PPP</button></span></span>    </div>
     <div class="prof" id="prof"></div></section>`;
   if(!nT) st.weak=true;
   loadUni().then(U=>{const u=U&&U[G[0]],el=$("#fn"); if(!u||!el) return;
@@ -513,7 +513,7 @@ function genePage(g){const G=D.genes[g]; let all=byG.get(g).map(P); let st={coh:
     r.forEach((p,i)=>{const y=top+i*rh,T=D.traits[p.t],x=X(p.s*(.5-Math.max(p.pw,.05))),rad=3+8*(p.pc??0);
       s+=`<g class="row" data-h="${link("p",T.id,gid(g))}"><rect class="bgr" x="0" y="${y-rh/2}" width="${W}" height="${rh}" style="fill:transparent"/>
       <text x="${lw}" y="${y+4}" class="tl" text-anchor="end">${esc(T.name.length>44?T.name.slice(0,42)+"…":T.name)}</text>
-      <text x="0" y="${y+4}" class="tiny">${{"FinnGen":"FG","Open Targets":"OT"}[T.cohort]||"UKB"}</text>
+      <text x="0" y="${y+4}" class="tiny">${{"FinnGen":"FG","Open Targets":"OT","UKB-PPP":"PPP"}[T.cohort]||"UKB"}</text>
       <line x1="${pw0}" x2="${pw0+PW}" y1="${y}" y2="${y}" style="stroke:var(--wash);stroke-width:1"/>
       <circle cx="${x}" cy="${y}" r="${rad}" style="fill:var(${p.s>0?"--up":"--down"});fill-opacity:${p.pw>.3?.4:.9};stroke:var(--bg);stroke-width:1.5" data-tip="<b>${esc(T.name)}</b> (${T.cohort})<br>More gene, ${p.s>0?"trait up":"trait down"}<br>${fw(p.pw)} chance wrong · P(causal) ${p.pc==null?"–":Math.round(p.pc*100)+"%"}"/>`;
       ev7(p).forEach(([z,f],j)=>{const xx=ex+j*24,cl=z==null||f==null;
